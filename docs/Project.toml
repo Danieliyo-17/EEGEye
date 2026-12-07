@@ -1,0 +1,6 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+EEGEye = "1dfa8383-9e1a-4cfa-b209-6706d36ddae7"
+
+[sources]
+EEGEye = {path = ".."}

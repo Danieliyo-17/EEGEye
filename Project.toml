@@ -1,0 +1,7 @@
+name = "EEGEye"
+uuid = "1dfa8383-9e1a-4cfa-b209-6706d36ddae7"
+authors = [" Oscar Nagl Hernandez <oscar.nagl.hernandez@campus.tu-berlin.de>", " Martin Poza Tejedor  <poza.tejedor@campus.tu-berlin.de>", " Miguel Rodriguez Sendin <rodriguez.sendin@campus.tu-berlin.de>", " Daniel Yanez Aguilera <d.yanez.aguilera@campus.tu-berlin.de>"]
+version = "1.0.0-DEV"
+
+[compat]
+julia = "1.11"
