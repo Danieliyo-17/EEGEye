@@ -1,47 +1,89 @@
-"Sampling rate of the Emotiv EPOC headset in Hz (samples per second)."
-const DEFAULT_FS = 128
-
 """
-    eye_state_counts(df) -> NamedTuple
+    eye_state_counts(df)
 
-Number of samples with eyes open (label 0) and eyes closed (label 1).
+Return the number of samples with eyes open (label 0) and eyes closed (label 1).
 """
-function eye_state_counts(df::AbstractDataFrame)
-    labels = df[!, LABEL_COLUMN]
-    return (open = count(==(0), labels), closed = count(==(1), labels))
+function eye_state_counts(df)
+    n_open = 0
+    n_closed = 0
+    for label in df.eyeDetection
+        if label == 0
+            n_open += 1
+        else
+            n_closed += 1
+        end
+    end
+    return n_open, n_closed
 end
 
 """
-    dataset_summary(df; fs = DEFAULT_FS) -> NamedTuple
+    duration_seconds(df; fs=128)
 
-Overview of the recording: number of samples, open/closed counts and
-fractions, duration in seconds, and how often the eye state changes.
+Length of the recording in seconds. `fs` is the sampling rate
+(the Emotiv headset records 128 samples per second).
 """
-function dataset_summary(df::AbstractDataFrame; fs::Real = DEFAULT_FS)
+function duration_seconds(df; fs=128)
+    return nrow(df) / fs
+end
+
+"""
+    count_state_changes(df)
+
+How many times the label switches between open and closed.
+"""
+function count_state_changes(df)
+    labels = df.eyeDetection
+    changes = 0
+    for i in 2:length(labels)
+        if labels[i] != labels[i-1]
+            changes += 1
+        end
+    end
+    return changes
+end
+
+"""
+    channel_stats(df; exclude_rows=Int[])
+
+Mean, standard deviation, minimum and maximum of every channel.
+Rows in `exclude_rows` (for example the spike rows) are left out.
+"""
+function channel_stats(df; exclude_rows=Int[])
+    # the rows we want to use
+    keep = Int[]
+    for i in 1:nrow(df)
+        if !(i in exclude_rows)
+            push!(keep, i)
+        end
+    end
+
+    means = Float64[]
+    stds = Float64[]
+    mins = Float64[]
+    maxs = Float64[]
+    for channel in EEG_CHANNELS
+        x = df[keep, channel]
+        push!(means, mean(x))
+        push!(stds, std(x))
+        push!(mins, minimum(x))
+        push!(maxs, maximum(x))
+    end
+
+    return DataFrame(channel=EEG_CHANNELS, mean=means, std=stds, min=mins, max=maxs)
+end
+
+"""
+    print_summary(df; fs=128)
+
+Print an overview of the dataset.
+"""
+function print_summary(df; fs=128)
+    n_open, n_closed = eye_state_counts(df)
     n = nrow(df)
-    counts = eye_state_counts(df)
-    labels = df[!, LABEL_COLUMN]
-    n_changes = count(i -> labels[i] != labels[i-1], 2:n)
-    return (n_samples       = n,
-            n_open          = counts.open,
-            n_closed        = counts.closed,
-            fraction_closed = counts.closed / n,
-            duration_s      = n / fs,
-            n_state_changes = n_changes)
-end
-
-"""
-    channel_stats(df; exclude_rows = Int[]) -> DataFrame
-
-Mean, standard deviation, minimum and maximum of every EEG channel.
-Rows listed in `exclude_rows` (e.g. `validate_eeg(df).spike_rows`) are left out.
-"""
-function channel_stats(df::AbstractDataFrame; exclude_rows = Int[])
-    keep = setdiff(1:nrow(df), exclude_rows)
-    means = [mean(df[keep, ch]) for ch in EEG_CHANNELS]
-    stds  = [std(df[keep, ch]) for ch in EEG_CHANNELS]
-    mins  = [minimum(df[keep, ch]) for ch in EEG_CHANNELS]
-    maxs  = [maximum(df[keep, ch]) for ch in EEG_CHANNELS]
-    return DataFrame(channel = EEG_CHANNELS, mean = means, std = stds,
-                     min = mins, max = maxs)
+    println("Samples:         ", n)
+    println("Eyes open (0):   ", n_open)
+    println("Eyes closed (1): ", n_closed)
+    println("Fraction closed: ", round(n_closed / n; digits=3))
+    println("Duration:        ", round(duration_seconds(df; fs=fs); digits=1), " s")
+    println("State changes:   ", count_state_changes(df))
 end

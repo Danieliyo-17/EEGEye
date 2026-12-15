@@ -48,30 +48,29 @@ using EEGEye
 # 1. Load the data: 14 980 samples, 14 EEG channels + label column `eyeDetection`
 df = load_eeg(joinpath("data", "EEG Eye State.arff"))
 
-# 2. Validate it: throws an error if the data is unusable,
-#    otherwise reports rows with extreme spikes
-report = validate_eeg(df)
-report.spike_rows          # [899, 10387, 11510, 13180]
+# 2. Validate it: stops with an error if the data is unusable,
+#    otherwise returns the rows with extreme spikes
+spikes = validate_eeg(df)    # [899, 10387, 11510, 13180]
 
 # 3. Basic statistics
-eye_state_counts(df)       # (open = 8257, closed = 6723)
-dataset_summary(df)        # samples, open/closed fraction, duration (s), state changes
-channel_stats(df; exclude_rows = report.spike_rows)   # mean, std, min, max per channel
+eye_state_counts(df)         # (8257, 6723) = (open, closed)
+print_summary(df)            # samples, open/closed, duration, state changes
+channel_stats(df; exclude_rows=spikes)   # mean, std, min, max per channel
 ```
 
 Labels: `0` = eyes open, `1` = eyes closed. The recording is sampled at 128 Hz,
 so 14 980 samples ≈ 117 seconds.
 
-## Functions
-
 | Function | What it does |
 |---|---|
 | `load_eeg(path)` | Reads the ARFF file into a `DataFrame` |
-| `validate_eeg(df)` | Checks columns, missing values and labels; reports spike rows |
-| `find_spikes(df; threshold = 20)` | Rows where a channel is more than `threshold` MADs from its median |
+| `validate_eeg(df)` | Checks columns, missing values and labels; returns the spike rows |
+| `find_spikes(df; threshold=20)` | Rows where a channel is more than `threshold` MADs from its median |
 | `eye_state_counts(df)` | Number of open-eye and closed-eye samples |
-| `dataset_summary(df; fs = 128)` | Overview: counts, fraction closed, duration, number of state changes |
+| `duration_seconds(df; fs=128)` | Length of the recording in seconds |
+| `count_state_changes(df)` | How often the eye state switches |
 | `channel_stats(df; exclude_rows)` | Mean, standard deviation, min and max of each channel |
+| `print_summary(df)` | Prints an overview of the dataset |
 
 ## Running the tests
 
