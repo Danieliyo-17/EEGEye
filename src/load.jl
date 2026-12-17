@@ -27,7 +27,7 @@ function load_eeg(path)
 
     data_start > 0 || error("No @DATA line found in $path")
 
-    # Now CSV.jl reads the numbers, like in the course (Lecture 3)
+    # CSV.jl reads the numbers
     df = CSV.read(path, DataFrame; header=column_names, skipto=data_start)
     return df
 end
