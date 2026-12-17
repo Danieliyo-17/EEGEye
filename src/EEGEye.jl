@@ -1,6 +1,5 @@
 module EEGEye
 
-# Write your package code here.
 using CSV
 using DataFrames
 using Statistics

@@ -42,6 +42,8 @@ You should now have `data/EEG Eye State.arff`.
 
 ## Getting started
 
+Start Julia in the folder that contains `data/`, so that the relative path below works.
+
 ```julia
 using EEGEye
 
@@ -91,7 +93,7 @@ labelled manually from video.
 
 ## Acknowledgements
 
-- Packages used: [DataFrames.jl](https://github.com/JuliaData/DataFrames.jl), Statistics (Julia standard library).
+- Packages used: [DataFrames.jl](https://github.com/JuliaData/DataFrames.jl), Statistics (Julia standard library), [CSV.jl](https://github.com/JuliaData/CSV.jl).
 - Parts of the code were developed with the help of an AI assistant (Claude, Anthropic).
   All code was reviewed, tested and is understood by the team.
 
