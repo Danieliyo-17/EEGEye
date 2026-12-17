@@ -53,7 +53,7 @@ df = load_eeg(joinpath("data", "EEG Eye State.arff"))
 spikes = validate_eeg(df)    # [899, 10387, 11510, 13180]
 
 # 3. Basic statistics
-eye_state_counts(df)         # (8257, 6723) = (open, closed)
+eye_state_counts(df)         # (open = 8257, closed = 6723)
 print_summary(df)            # samples, open/closed, duration, state changes
 channel_stats(df; exclude_rows=spikes)   # mean, std, min, max per channel
 ```

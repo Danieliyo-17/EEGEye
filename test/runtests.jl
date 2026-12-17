@@ -64,7 +64,7 @@ end
     end
 
     @testset "statistics" begin
-        @test eye_state_counts(df) == (6, 4)
+        @test eye_state_counts(df) == (open=6, closed=4)
         @test duration_seconds(df; fs=2) == 5.0  # 10 samples at 2 per second
         @test count_state_changes(df) == 2
 

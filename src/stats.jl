@@ -9,11 +9,13 @@ function eye_state_counts(df)
     for label in df.eyeDetection
         if label == 0
             n_open += 1
-        else
+        elseif label == 1
             n_closed += 1
+        else
+            error("Label $label is not 0 or 1")
         end
     end
-    return n_open, n_closed
+    return (open=n_open, closed=n_closed)
 end
 
 """
